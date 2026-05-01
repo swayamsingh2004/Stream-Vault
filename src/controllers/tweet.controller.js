@@ -16,12 +16,12 @@ const createTweet = asyncHandler(async (req, res) => {
         throw new ApiError(400,"User Not avaiable")
     }
     const tweet= await Tweet.create({
-        content:content,
+        content:content.trim(),
         owner:currentuser._id
 
 
     })
-    return res.status(200).json(new ApiResponse(200,tweet,"tweet created successfully"))
+    return res.status(200).json(new ApiResponse(201,tweet,"tweet created successfully"))
 
 
 
@@ -70,7 +70,7 @@ const tweets = await Tweet
 
 const updateTweet = asyncHandler(async (req, res) => {
     const {newdata}=req.body
-    const tweetid=req.params.tweetid
+    const tweetid=req.params.tweetId
     if(!tweetid){
         throw new ApiError(400,"Tweet id not found")
     }else{

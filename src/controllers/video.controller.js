@@ -47,20 +47,31 @@ const publishAVideo = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Title is required");
     }
 
-    const videoFile = req.files?.video?.[0];
-    if (!videoFile) {
+    const videoFile = req.files?.videoFile?.[0]; 
+    const thumbnailFile = req.files?.thumbnail?.[0];
+
+        if (!thumbnailFile) {
+    throw new ApiError(400, "Thumbnail is required");
+        }
+
+    const uploadedThumbnail = await uploadOnCloudinary(thumbnailFile.path);
+       if (!videoFile) {
         throw new ApiError(400, "Video file is required");
     }
 
     const uploadedVideo = await uploadOnCloudinary(videoFile.path);
+    
+
 
     const video = await Video.create({
-        title: title.trim(),
-        description: description?.trim(),
-        videoFile: uploadedVideo.url,
-        owner: req.user._id,
-        isPublished: true
-    });
+    title: title.trim(),
+    description: description?.trim(),
+    videoFile: uploadedVideo.url,
+    thumbnail: uploadedThumbnail.url,
+    duration: uploadedVideo.duration || 0,
+    owner: req.user._id,
+    isPublished: true
+});
 
     return res.status(200).json(
         new ApiResponse(200, video, "Video published successfully")
@@ -105,6 +116,10 @@ const updateVideo = asyncHandler(async (req, res) => {
 
     if (title) video.title = title.trim();
     if (description) video.description = description.trim();
+    if (req.file) {
+    const uploadedThumbnail = await uploadOnCloudinary(req.file.path);
+    video.thumbnail = uploadedThumbnail.url;
+}
 
     await video.save();
 

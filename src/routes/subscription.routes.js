@@ -9,11 +9,17 @@ import {verifyJWT} from "../middlewares/auth.middleware.js"
 const router = Router();
 router.use(verifyJWT); // Apply verifyJWT middleware to all routes in this file
 
-router
-    .route("/c/:channelId")
-    .get(getSubscribedChannels)
-    .post(toggleSubscription);
 
-router.route("/u/:subscriberId").get(getUserChannelSubscribers);
+
+
+router.post("/:channelId", toggleSubscription);
+
+
+router.get("/subscribers/:channelId", getUserChannelSubscribers);
+
+
+router.get("/subscribed", getSubscribedChannels);
+
+
 
 export default router
