@@ -100,7 +100,7 @@ const updateTweet = asyncHandler(async (req, res) => {
 })
 
 const deleteTweet = asyncHandler(async (req, res) => {
-    const tweetid=req.params.tweetid
+    const tweetid=req.params.tweetId
     if(!tweetid){
 
         throw new ApiError(404,"Tweet id not found")
